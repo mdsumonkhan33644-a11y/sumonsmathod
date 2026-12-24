@@ -1,0 +1,1266 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUMON MATHOD -- Learn • Practice • Succeed</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;}
+  :root{
+    --green:#22c55e; --green-dark:#16a34a; --green-light:#86efac;
+    --black:#0a0f0d; --panel:#111a15; --panel2:#16241c;
+    --white:#f1f5f9; --muted:#94a3b8; --gold:#fbbf24;
+  }
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(34,197,94,.18), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(22,163,74,.15), transparent 45%),
+      var(--black);
+    color:var(--white); min-height:100vh; padding-bottom:84px;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--green-dark);border-radius:8px;}
+
+  /* AUTH GATE */
+  #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(circle at 50% 30%,#12241a,#050807 75%);}
+  #authGate.hidden{display:none;}
+  .auth-card{background:linear-gradient(160deg,var(--panel2),var(--black));border:1px solid var(--green-dark);
+    border-radius:20px;padding:34px 26px;width:100%;max-width:410px;text-align:center;
+    box-shadow:0 0 60px rgba(34,197,94,.25);}
+  .auth-card .brand{font-size:28px;font-weight:900;letter-spacing:3px;margin-bottom:4px;
+    background:linear-gradient(90deg,#22c55e,#f1f5f9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .auth-tag{color:var(--muted);font-size:12px;letter-spacing:2px;margin-bottom:22px;}
+  .auth-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .auth-tab{flex:1;padding:10px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;
+    background:#0d1410;border:1px solid #22352a;color:var(--muted);}
+  .auth-tab.active{background:linear-gradient(90deg,var(--green),var(--green-dark));color:#04140a;border:none;}
+  .auth-card input{width:100%;padding:12px 14px;margin-bottom:11px;border-radius:10px;border:1px solid #22352a;
+    background:#0d1410;color:#fff;font-size:14px;}
+  .auth-card input:focus{outline:none;border-color:var(--green);box-shadow:0 0 10px rgba(34,197,94,.4);}
+  .auth-switch{color:var(--muted);font-size:12.5px;margin-top:12px;}
+  .auth-switch span{color:var(--green);cursor:pointer;text-decoration:underline;}
+
+  .btn{background:linear-gradient(90deg,var(--green),var(--green-dark));color:#04140a;border:none;
+    padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:800;font-size:13.5px;transition:.25s;}
+  .btn:hover{filter:brightness(1.15);transform:translateY(-1px);}
+  .btn-full{width:100%;padding:12px;font-size:15px;}
+  .btn-outline{background:transparent;border:1.5px solid var(--green);color:var(--green);}
+  .btn-danger{background:linear-gradient(90deg,#ef4444,#b91c1c);color:#fff;}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+  .btn-gold{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#1a1200;}
+
+  header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;padding:12px 18px;
+    background:linear-gradient(90deg,#0b130f,#111d16,#0b130f);
+    border-bottom:2px solid var(--green-dark);box-shadow:0 4px 22px rgba(34,197,94,.2);}
+  .logo-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .logo-mark{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--green),var(--green-dark));
+    color:#04140a;font-weight:900;font-size:20px;letter-spacing:-1px;
+    box-shadow:0 0 14px rgba(34,197,94,.5);}
+  .logo-text{font-size:19px;font-weight:900;letter-spacing:1.5px;
+    background:linear-gradient(90deg,#22c55e,#f1f5f9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;display:block;}
+  .search-box{flex:1;max-width:360px;}
+  .search-box input{width:100%;padding:10px 18px;border-radius:25px;border:1px solid #22352a;
+    background:#0d1410;color:#fff;outline:none;font-size:13.5px;}
+  .search-box input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(34,197,94,.35);}
+  .nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+  .nav-links a{color:#cbd5e1;text-decoration:none;cursor:pointer;font-size:12.5px;padding:6px 10px;border-radius:8px;transition:.25s;}
+  .nav-links a:hover,.nav-links a.active{background:var(--green);color:#04140a;font-weight:700;}
+
+  .hero{text-align:center;padding:52px 20px 42px;border-bottom:2px solid #1c2e23;position:relative;overflow:hidden;}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.22),transparent 60%);}
+  .hero-badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:11px;letter-spacing:2px;
+    color:var(--green-light);border:1px solid var(--green-dark);background:#0d1410;margin-bottom:14px;position:relative;}
+  .hero h1{font-size:40px;font-weight:900;letter-spacing:3px;position:relative;
+    background:linear-gradient(90deg,#22c55e,#f1f5f9,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p{color:var(--muted);margin-top:10px;font-size:15px;position:relative;}
+  .hero-tagline{margin-top:14px;font-size:12.5px;letter-spacing:3px;color:var(--green-light);position:relative;}
+
+  .container{max-width:1200px;margin:26px auto;padding:0 18px;}
+  .section-title{font-size:22px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px;
+    background:linear-gradient(90deg,#22c55e,#f1f5f9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px;}
+
+  .card{position:relative;display:flex;flex-direction:column;border-radius:15px;padding:15px;overflow:hidden;
+    background:linear-gradient(160deg,var(--panel2),var(--black));
+    border:1px solid #1f3127;transition:.3s;}
+  .card:hover{transform:translateY(-6px);border-color:var(--green);
+    box-shadow:0 14px 32px rgba(34,197,94,.28);}
+  .card h3{color:var(--green);font-size:16px;margin:6px 0;padding-right:34px;}
+  .card p{color:var(--muted);font-size:13px;flex:1;margin-bottom:8px;}
+  .card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:8px;}
+  .card video{width:100%;aspect-ratio:16/9;border-radius:10px;margin-bottom:8px;background:#000;}
+  .badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:20px;
+    text-transform:uppercase;margin-bottom:5px;}
+  .badge.course{background:#052e16;color:#86efac;}
+  .badge.video{background:#3b0764;color:#d8b4fe;}
+  .badge.book{background:#1e3a8a;color:#93c5fd;}
+  .badge.part{background:#14532d;color:#86efac;}
+  .badge.photo{background:#78350f;color:#fcd34d;}
+  .badge.free{background:var(--green);color:#04140a;}
+  .badge.admin{background:var(--gold);color:#1a1200;}
+  .price{color:var(--green);font-weight:900;font-size:17px;margin-bottom:8px;}
+  .topic-tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;margin:0 4px 6px 0;
+    background:#0d1410;border:1px solid var(--green-dark);color:var(--green-light);}
+
+  .three-dot{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;z-index:5;
+    background:#0d1410;border:1px solid #22352a;color:var(--green);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:18px;font-weight:900;}
+  .three-dot:hover{background:var(--green);color:#04140a;}
+  .dropdown{position:absolute;top:44px;right:10px;min-width:150px;z-index:10;display:none;flex-direction:column;
+    background:var(--panel2);border:1px solid var(--green-dark);border-radius:10px;overflow:hidden;}
+  .dropdown.active{display:flex;}
+  .dropdown div{padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:1px solid #1c2e23;}
+  .dropdown div:last-child{border-bottom:none;}
+  .dropdown div:hover{background:var(--green);color:#04140a;}
+  .dropdown .del{color:#f87171;}
+
+  .modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.8);
+    align-items:center;justify-content:center;padding:18px;}
+  .modal.active{display:flex;}
+  .modal-content{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:24px;border-radius:16px;
+    background:linear-gradient(160deg,var(--panel2),var(--black));border:1px solid var(--green-dark);
+    box-shadow:0 0 44px rgba(34,197,94,.3);}
+  .modal-content h2{color:var(--green);margin-bottom:14px;font-size:20px;}
+  .modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:10px;margin-bottom:10px;
+    border-radius:9px;border:1px solid #22352a;background:#0d1410;color:#fff;font-size:13.5px;}
+  .modal-content textarea{min-height:64px;resize:vertical;}
+  .modal-content label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+  .close{float:right;cursor:pointer;color:var(--muted);font-size:24px;line-height:1;}
+  .hidden{display:none !important;}
+
+  .course-layout{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:8px;}
+  @media(max-width:820px){.course-layout{grid-template-columns:1fr;}}
+  .topic-sidebar{background:linear-gradient(160deg,var(--panel2),var(--black));border:1px solid #1f3127;
+    border-radius:14px;padding:12px;max-height:75vh;overflow-y:auto;}
+  .topic-sidebar h4{color:var(--green);font-size:14px;margin-bottom:8px;letter-spacing:.5px;}
+  .topic-item{padding:10px 12px;border-radius:9px;cursor:pointer;margin-bottom:6px;font-size:13px;
+    background:#0d1410;border:1px solid #1c2e23;transition:.2s;color:#cbd5e1;}
+  .topic-item:hover{border-color:var(--green);}
+  .topic-item.active{background:linear-gradient(90deg,var(--green),var(--green-dark));color:#04140a;font-weight:800;}
+  .topic-panel{background:linear-gradient(160deg,var(--panel2),var(--black));border:1px solid var(--green-dark);
+    border-radius:14px;padding:18px;min-height:300px;}
+  .sub-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .sub-tab{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;
+    background:#0d1410;border:1px solid #22352a;color:var(--muted);}
+  .sub-tab.active{background:var(--green);color:#04140a;border:none;}
+  .slide-box{background:#0d1410;border:1px dashed var(--green-dark);border-radius:12px;padding:22px;
+    min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+  .slide-box h3{color:var(--green);margin-bottom:8px;}
+  .slide-box p{color:#cbd5e1;font-size:14px;line-height:1.6;}
+  .practice-box{background:#0d1410;border-left:4px solid var(--green);border-radius:10px;padding:16px;
+    white-space:pre-wrap;font-size:14px;color:#e2e8f0;line-height:1.7;}
+  .video-box iframe,.video-box video{width:100%;aspect-ratio:16/9;border:none;border-radius:12px;background:#000;}
+  .progress-bar{height:8px;background:#0d1410;border-radius:8px;overflow:hidden;margin:10px 0;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-light));transition:.4s;}
+
+  .admin-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .admin-tab{padding:8px 14px;border-radius:9px;cursor:pointer;font-size:12.5px;border:1px solid #22352a;
+    background:#0d1410;color:var(--muted);font-weight:700;}
+  .admin-tab.active{background:linear-gradient(90deg,var(--green),var(--green-dark));color:#04140a;border:none;}
+  .item-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:12px 16px;margin-bottom:10px;border-radius:10px;background:linear-gradient(160deg,var(--panel2),var(--black));
+    border:1px solid #1f3127;}
+  .item-row small{color:var(--muted);}
+  .empty{color:var(--muted);font-size:14px;}
+
+  .profile-header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;border-radius:16px;
+    background:linear-gradient(160deg,var(--panel2),var(--black));border:1px solid var(--green-dark);
+    box-shadow:0 0 26px rgba(34,197,94,.15);margin-bottom:20px;}
+  .avatar{width:88px;height:88px;border-radius:50%;position:relative;cursor:pointer;overflow:hidden;
+    background:linear-gradient(135deg,var(--green),var(--green-dark));border:2px solid var(--green);
+    display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#04140a;}
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .avatar .cam{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;
+    background:var(--black);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .stats{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+  .stat-box{background:#0d1410;border:1px solid #22352a;border-radius:10px;padding:8px 14px;text-align:center;min-width:86px;}
+  .stat-box b{display:block;color:var(--green);font-size:17px;}
+  .stat-box small{color:var(--muted);font-size:11px;}
+  .icon-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;}
+  .icon-picker .ic{padding:9px;font-size:22px;text-align:center;border-radius:10px;cursor:pointer;
+    background:#0d1410;border:2px solid #22352a;transition:.2s;}
+  .icon-picker .ic.selected{border-color:var(--green);background:rgba(34,197,94,.18);
+    box-shadow:0 0 12px rgba(34,197,94,.5);}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:500;display:flex;justify-content:space-around;
+    padding:7px 4px 10px;background:linear-gradient(0deg,#050807,#0d1410);border-top:2px solid var(--green-dark);
+    box-shadow:0 -4px 22px rgba(34,197,94,.22);}
+  .bottom-nav-item{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 4px;border-radius:10px;cursor:pointer;color:var(--muted);font-size:11px;transition:.25s;}
+  .bottom-nav-item .icon{font-size:21px;}
+  .bottom-nav-item.active{color:var(--green);background:linear-gradient(180deg,rgba(34,197,94,.18),transparent);}
+  .bottom-nav-item span{font-weight:700;}
+
+  footer{text-align:center;padding:24px;color:#64748b;border-top:2px solid #1c2e23;margin-top:36px;font-size:13px;}
+  .sync-badge{position:fixed;top:70px;right:12px;z-index:900;font-size:11px;padding:4px 10px;border-radius:20px;
+    background:#0d1410;border:1px solid var(--green-dark);color:var(--green);}
+  @media(max-width:600px){
+    .hero h1{font-size:27px;}
+    .logo-text{font-size:16px;}
+    .nav-links a{font-size:11px;padding:5px 7px;}
+    .bottom-nav-item{font-size:10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sync-badge" id="syncBadge">● Loading…</div>
+
+<!-- AUTH GATE -->
+<div id="authGate">
+  <div class="auth-card">
+    <div class="brand">SUMON MATHOD</div>
+    <div class="auth-tag">LEARN • PRACTICE • SUCCEED</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
+      <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+    <div id="gateLoginForm">
+      <input type="text" id="gateLoginUser" placeholder="Username">
+      <input type="password" id="gateLoginPass" placeholder="Password">
+      <button class="btn btn-full" onclick="gateLogin()">Login</button>
+      <p class="auth-switch">No account? <span onclick="switchAuthTab('signup')">Sign Up</span></p>
+      <p style="color:#94a3b8;font-size:11px;margin-top:8px;">Admin: <b>admin</b> / <b>admin123</b></p>
+    </div>
+    <div id="gateSignupForm" class="hidden">
+      <input type="text" id="gateSignupUser" placeholder="Username">
+      <input type="email" id="gateSignupEmail" placeholder="Email">
+      <input type="password" id="gateSignupPass" placeholder="Password">
+      <input type="password" id="gateSignupConfirm" placeholder="Confirm Password">
+      <button class="btn btn-full" onclick="gateSignup()">Create Account</button>
+      <p class="auth-switch">Already have an account? <span onclick="switchAuthTab('login')">Login</span></p>
+    </div>
+  </div>
+</div>
+
+<div id="mainSite" class="hidden">
+  <header>
+    <div class="logo-wrap" onclick="navigate('home')">
+      <div class="logo-mark">SM</div>
+      <div>
+        <div class="logo-text" id="siteLogo">SUMON MATHOD</div>
+        <span class="logo-sub">LEARN • PRACTICE • SUCCEED</span>
+      </div>
+    </div>
+    <div class="search-box"><input id="searchInput" placeholder="Search courses, videos, books..."></div>
+    <div class="nav-links" id="navLinks">
+      <a data-page="home" onclick="navigate('home')">Home</a>
+      <a data-page="courses" onclick="navigate('courses')">Courses</a>
+      <a data-page="videos" onclick="navigate('videos')">Videos</a>
+      <a data-page="books" onclick="navigate('books')">Books</a>
+      <a data-page="parts" onclick="navigate('parts')">Parts</a>
+      <a data-page="photos" onclick="navigate('photos')">Photos</a>
+      <a id="myVideosNav" class="hidden" data-page="myvideos" onclick="navigate('myvideos')">My Videos</a>
+      <a id="adminBtn" class="hidden" data-page="admin" onclick="navigate('admin')">Admin</a>
+      <a onclick="logout()">Logout</a>
+    </div>
+  </header>
+
+  <section class="hero" id="heroSection">
+    <div class="hero-badge">LEARN • PRACTICE • SUCCEED</div>
+    <h1 id="heroTitle">SUMON MATHOD</h1>
+    <p id="heroSubtitle">Books, Videos, Courses & Photos -- All in One Place</p>
+    <div class="hero-tagline">A COMPLETE LEARNING PLATFORM</div>
+  </section>
+
+  <div class="container" id="page-home"><h2 class="section-title">🔥 All Items</h2><div class="grid" id="homeGrid"></div></div>
+  <div class="container hidden" id="page-courses"><h2 class="section-title">🎓 Courses</h2><div class="grid" id="coursesGrid"></div></div>
+
+  <div class="container hidden" id="page-course-detail">
+    <button class="btn btn-outline btn-sm" onclick="navigate('courses')" style="margin-bottom:12px;">← Back to Courses</button>
+    <h2 class="section-title" id="courseDetailTitle">Course</h2>
+    <p id="courseDetailDesc" style="color:#94a3b8;font-size:13.5px;margin-bottom:12px;"></p>
+    <div class="progress-bar"><div class="progress-fill" id="courseProgress" style="width:0%"></div></div>
+    <div class="course-layout">
+      <div class="topic-sidebar"><h4>📚 Topics</h4><div id="topicList"></div></div>
+      <div class="topic-panel" id="topicPanel"><p class="empty">Select a topic from the left.</p></div>
+    </div>
+  </div>
+
+  <div class="container hidden" id="page-videos">
+    <h2 class="section-title">🎥 Videos</h2>
+    <div id="videoPlayerArea" class="hidden">
+      <div class="video-box" style="border:1px solid var(--green-dark);border-radius:14px;padding:14px;margin-bottom:18px;">
+        <h3 id="playingVideoTitle" style="color:var(--green);margin-bottom:8px;"></h3>
+        <div id="videoPlayerHolder"></div>
+        <div class="video-controls" id="nativeControls" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm" onclick="seekVideo(-10)">⏪ -10s</button>
+          <button class="btn btn-sm" onclick="togglePlay()">▶/⏸</button>
+          <button class="btn btn-sm" onclick="seekVideo(10)">⏩ +10s</button>
+          <input type="range" id="seekBar" min="0" max="100" value="0" oninput="seekTo(this.value)" style="flex:1;accent-color:var(--green);">
+          <span id="timeDisplay" style="color:#94a3b8;font-size:12px;">0:00 / 0:00</span>
+          <button class="btn btn-sm" onclick="toggleFullscreen()">⛶</button>
+        </div>
+      </div>
+    </div>
+    <div id="topicFilterBar" style="margin-bottom:14px;"></div>
+    <div class="grid" id="videosGrid"></div>
+  </div>
+
+  <div class="container hidden" id="page-myvideos">
+    <h2 class="section-title">📼 My Videos</h2>
+    <button class="btn" style="margin-bottom:14px;" onclick="openUploadMyVideo()">+ Upload Video</button>
+    <div id="myVideosList"></div>
+  </div>
+
+  <div class="container hidden" id="page-books"><h2 class="section-title">📚 Books</h2><div class="grid" id="booksGrid"></div></div>
+  <div class="container hidden" id="page-parts"><h2 class="section-title">🧩 Parts</h2><div class="grid" id="partsGrid"></div></div>
+  <div class="container hidden" id="page-photos"><h2 class="section-title">📷 Photos</h2><div class="grid" id="photosGrid"></div></div>
+
+  <div class="container hidden" id="page-library">
+    <h2 class="section-title">📚 My Library</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:14px;">Courses you've purchased appear here.</p>
+    <div class="grid" id="libraryGrid"></div>
+  </div>
+
+  <div class="container hidden" id="page-freecourse">
+    <h2 class="section-title">🎁 Free Course</h2>
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:14px;">No purchase needed -- start learning now.</p>
+    <div class="grid" id="freeCoursesGrid"></div>
+  </div>
+
+  <div class="container hidden" id="page-profile">
+    <h2 class="section-title">👤 My Profile</h2>
+    <div class="profile-header">
+      <div class="avatar" id="avatarBox" onclick="openProfileEdit()"></div>
+      <div style="flex:1;">
+        <h2 id="profileName" style="color:var(--green);">Guest</h2>
+        <p id="profileEmail" style="color:#94a3b8;font-size:13px;">Not logged in</p>
+        <div id="profileBio" style="color:#cbd5e1;font-size:13px;margin-top:5px;"></div>
+        <div class="stats">
+          <div class="stat-box"><b id="statPurchases">0</b><small>Courses</small></div>
+          <div class="stat-box"><b id="statVideos">0</b><small>My Videos</small></div>
+          <div class="stat-box"><b id="statRole">User</b><small>Role</small></div>
+        </div>
+      </div>
+      <button class="btn" onclick="openProfileEdit()">✏️ Edit Profile</button>
+    </div>
+    <h3 class="section-title" style="font-size:18px;">Your Courses</h3>
+    <div class="grid" id="purchasedGrid"></div>
+  </div>
+
+  <div class="container hidden" id="page-admin">
+    <h2 class="section-title">🛠 Admin Panel</h2>
+    <div class="admin-tabs">
+      <div class="admin-tab active" data-type="course" onclick="switchAdminTab('course',this)">Courses</div>
+      <div class="admin-tab" data-type="video" onclick="switchAdminTab('video',this)">Videos</div>
+      <div class="admin-tab" data-type="book" onclick="switchAdminTab('book',this)">Books</div>
+      <div class="admin-tab" data-type="part" onclick="switchAdminTab('part',this)">Parts</div>
+      <div class="admin-tab" data-type="photo" onclick="switchAdminTab('photo',this)">Photos</div>
+      <div class="admin-tab" data-type="tx" onclick="switchAdminTab('tx',this)">Transactions</div>
+      <div class="admin-tab" data-type="site" onclick="switchAdminTab('site',this)">Site Settings</div>
+    </div>
+    <button class="btn" id="addNewBtn" style="margin-bottom:14px;" onclick="openItemModal()">+ Add New</button>
+    <div id="adminList"></div>
+    <div id="txList" class="hidden"></div>
+    <div id="siteSettings" class="hidden">
+      <div class="item-row" style="flex-direction:column;align-items:stretch;">
+        <label>Site Name</label><input id="setSiteName" style="padding:9px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:10px;">
+        <label>Hero Title</label><input id="setHeroTitle" style="padding:9px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:10px;">
+        <label>Hero Subtitle</label><input id="setHeroSubtitle" style="padding:9px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:10px;">
+        <button class="btn" onclick="saveSiteSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-item" data-page="courses" onclick="navigate('courses')"><div class="icon">🎓</div><span>Courses</span></div>
+    <div class="bottom-nav-item" data-page="library" onclick="navigate('library')"><div class="icon">📚</div><span>Library</span></div>
+    <div class="bottom-nav-item" data-page="freecourse" onclick="navigate('freecourse')"><div class="icon">🎁</div><span>Free</span></div>
+    <div class="bottom-nav-item" data-page="profile" onclick="navigate('profile')"><div class="icon">👤</div><span>Profile</span></div>
+  </nav>
+
+  <!-- MODALS -->
+  <div class="modal" id="itemModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('itemModal')">&times;</span>
+      <h2 id="itemModalTitle">Add Item</h2>
+      <input type="hidden" id="itemId">
+      <label>Title / Name</label><input id="itemName" placeholder="Title">
+      <label>Description</label><textarea id="itemDesc"></textarea>
+      <label>Price (0 = Free)</label><input type="number" id="itemPrice">
+      <label>Topic (optional)</label><input id="itemTopic">
+      <label>Video URL</label><input id="itemLink" placeholder="https://www.youtube.com/watch?v=...">
+      <label>Image / Video file</label><input type="file" id="itemFile" accept="image/*,video/*" style="padding:8px;">
+      <button class="btn btn-full" style="margin-top:8px;" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+
+  <div class="modal" id="topicsModal">
+    <div class="modal-content" style="max-width:640px;">
+      <span class="close" onclick="closeModal('topicsModal')">&times;</span>
+      <h2 id="topicsModalTitle">Manage Topics</h2>
+      <input type="hidden" id="topicCourseId">
+      <div id="topicsEditor"></div>
+      <button class="btn btn-sm" onclick="addTopic()">+ Add Topic</button>
+      <button class="btn btn-full" style="margin-top:12px;" onclick="saveTopics()">Save All Topics</button>
+    </div>
+  </div>
+
+  <div class="modal" id="myVideoModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('myVideoModal')">&times;</span>
+      <h2>Upload My Video</h2>
+      <input type="hidden" id="myVideoId">
+      <label>Title</label><input id="myVideoName">
+      <label>Description</label><textarea id="myVideoDesc"></textarea>
+      <label>Topic</label><input id="myVideoTopic">
+      <label>Video file</label><input type="file" id="myVideoFile" accept="video/*" style="padding:8px;">
+      <label>OR YouTube URL</label><input id="myVideoLink">
+      <label>Visibility</label>
+      <select id="myVideoVisibility"><option value="public">🌍 Public</option><option value="private">🔒 Private</option></select>
+      <button class="btn btn-full" style="margin-top:8px;" onclick="saveMyVideo()">Save</button>
+    </div>
+  </div>
+
+  <div class="modal" id="profileEditModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('profileEditModal')">&times;</span>
+      <h2>Edit Profile</h2>
+      <label>Profile Picture</label><input type="file" id="editProfilePhoto" accept="image/*" style="padding:8px;margin-bottom:10px;">
+      <label>Or pick an icon</label><div class="icon-picker" id="iconPicker"></div>
+      <label>Display Name</label><input id="editProfileName">
+      <label>Bio</label><textarea id="editProfileBio"></textarea>
+      <button class="btn btn-full" style="margin-top:8px;" onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+
+  <div class="modal" id="bkashModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('bkashModal')">&times;</span>
+      <h2>💳 bKash Payment</h2>
+      <div style="background:#0d1410;border:2px solid #e2136e;border-radius:14px;padding:20px;margin-bottom:16px;">
+        <h3 style="color:#ff4da6;margin-bottom:8px;">Send Money</h3>
+        <p style="color:#94a3b8;font-size:13px;">Send the course fee to this number:</p>
+        <div style="background:#e2136e;color:#fff;padding:10px 16px;border-radius:10px;font-size:20px;font-weight:900;display:inline-block;margin:8px 0;">01314517740</div>
+        <p style="color:#94a3b8;font-size:13px;">Then enter the <b>Transaction ID</b>.</p>
+      </div>
+      <input type="hidden" id="bkashItemId">
+      <input id="bkashTx" placeholder="Transaction ID">
+      <button class="btn btn-full" style="background:linear-gradient(90deg,#e2136e,#ff4da6);color:#fff;" onclick="submitBkash()">Submit Transaction</button>
+    </div>
+  </div>
+
+  <div class="modal" id="detailsModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('detailsModal')">&times;</span>
+      <h2 id="detailsTitle">Details</h2>
+      <div id="detailsBody"></div>
+    </div>
+  </div>
+
+  <footer>&copy; 2025 <span id="footerName">SUMON MATHOD</span> -- Learn • Practice • Succeed</footer>
+</div>
+
+<script>
+/* =========================================================
+   SUPABASE CONFIG -- এখানে আপনার কী বসান (ঐচ্ছিক)
+========================================================= */
+const SUPABASE_CONFIG = {
+  url: "",
+  anonKey: "",
+  enabled: false
+};
+
+let sb = null;
+if(SUPABASE_CONFIG.enabled && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && window.supabase){
+  sb = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+}
+
+/* INDEXEDDB */
+const IDB_NAME = "SumonMathodDB";
+const IDB_STORE = "media";
+let idb = null;
+
+function openIDB(){
+  return new Promise((res, rej)=>{
+    const rq = indexedDB.open(IDB_NAME, 1);
+    rq.onupgradeneeded = e=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    rq.onsuccess = e=>{ idb = e.target.result; res(idb); };
+    rq.onerror = e=>rej(e);
+  });
+}
+function idbPut(key, blob){
+  return new Promise((res, rej)=>{
+    const tx = idb.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(blob, key);
+    tx.oncomplete = ()=>res(key);
+    tx.onerror = e=>rej(e);
+  });
+}
+function idbGet(key){
+  return new Promise((res, rej)=>{
+    const tx = idb.transaction(IDB_STORE, "readonly");
+    const rq = tx.objectStore(IDB_STORE).get(key);
+    rq.onsuccess = ()=>res(rq.result);
+    rq.onerror = e=>rej(e);
+  });
+}
+function idbDel(key){
+  return new Promise((res)=>{
+    const tx = idb.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = ()=>res();
+  });
+}
+
+/* DATA */
+const K_ITEMS='sm_items', K_USER='sm_user', K_USERS='sm_users',
+      K_PUR='sm_purchased', K_SET='sm_settings', K_TX='sm_tx',
+      K_MYV='sm_myvideos';
+
+const defaultItems=[
+  { id:1, type:"course", name:"Full Study Course", desc:"Complete study system with multiple topics.",
+    price:1999, img:"", topics:[
+      { id:"t1", title:"Introduction", slide:"Welcome to the course!", practice:"Practice: Write your goals.", video:"https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+      { id:"t2", title:"Foundation", slide:"Core concepts explained.", practice:"Solve 5 problems.", video:"https://www.youtube.com/watch?v=dQw4w9WgXcQ" }
+    ]
+  },
+  { id:2, type:"course", name:"Exam Mastery Course", desc:"Ace every exam.",
+    price:1499, img:"", topics:[
+      { id:"t1", title:"Exam Strategy", slide:"Plan your study.", practice:"30-day plan.", video:"https://www.youtube.com/watch?v=dQw4w9WgXcQ" }
+    ]
+  },
+  { id:3, type:"course", name:"Free Basic Course", desc:"Start learning for free.",
+    price:0, img:"", topics:[
+      { id:"t1", title:"Welcome", slide:"Free intro.", practice:"Introduce yourself.", video:"https://www.youtube.com/watch?v=dQw4w9WgXcQ" }
+    ]
+  },
+  { id:4, type:"video", name:"Study Tips -- Episode 1", desc:"How to study effectively.",
+    price:0, topic:"Study Tips", link:"https://www.youtube.com/watch?v=dQw4w9WgXcQ", visibility:"public" },
+  { id:5, type:"book", name:"The Art of Method", desc:"Beginner guide.", price:499 },
+  { id:6, type:"part", name:"Part 1 -- Foundation", desc:"Core setup.", price:199 },
+  { id:7, type:"photo", name:"Classroom", desc:"Study env.", price:0, img:"https://picsum.photos/600/400?random=1" }
+];
+const defaultSettings={siteName:"SUMON MATHOD",heroTitle:"SUMON MATHOD",heroSubtitle:"Books, Videos, Courses & Photos -- All in One Place"};
+const ICONS=['👤','👨‍🎓','👩‍🎓','🧑‍🏫','👑','🦸','🧙','🐯','🦁','🐼','🦊','⭐','🔥','💎','🎯','🚀','⚡','🎓','📚','💡','🏆','🧠','🎨','🎵','🌟','✨','🍀','💫','🎮','🏅'];
+
+let items = JSON.parse(localStorage.getItem(K_ITEMS)||'null') || defaultItems;
+let currentUser = JSON.parse(localStorage.getItem(K_USER)||'null');
+let users = JSON.parse(localStorage.getItem(K_USERS)||'[]');
+let purchased = JSON.parse(localStorage.getItem(K_PUR)||'[]');
+let settings = JSON.parse(localStorage.getItem(K_SET)||'null') || defaultSettings;
+let transactions = JSON.parse(localStorage.getItem(K_TX)||'[]');
+let myVideos = JSON.parse(localStorage.getItem(K_MYV)||'[]');
+
+let adminType='course', currentPage='home', currentTopic='All',
+    selectedIcon='', activeCourse=null, activeTopicId=null, activeSubTab='slide';
+
+const saveItems=()=>{localStorage.setItem(K_ITEMS,JSON.stringify(items)); if(sb) sbSync();};
+const saveUsers=()=>localStorage.setItem(K_USERS,JSON.stringify(users));
+const saveUser=()=>localStorage.setItem(K_USER,JSON.stringify(currentUser));
+const savePur=()=>localStorage.setItem(K_PUR,JSON.stringify(purchased));
+const saveSet=()=>localStorage.setItem(K_SET,JSON.stringify(settings));
+const saveTx=()=>localStorage.setItem(K_TX,JSON.stringify(transactions));
+const saveMyV=()=>localStorage.setItem(K_MYV,JSON.stringify(myVideos));
+
+const isAdmin=()=>!!(currentUser&&currentUser.isAdmin);
+const hasAccess=id=>isAdmin()||purchased.includes(id);
+
+async function sbSync(){
+  if(!sb) return;
+  try{
+    for(const it of items){
+      await sb.from('items').upsert({
+        id: it.id, type: it.type, name: it.name, description: it.desc,
+        price: it.price, topic: it.topic||'', link: it.link||'',
+        img: it.img||'', visibility: it.visibility||'public',
+        topics: it.topics||[]
+      });
+    }
+    document.getElementById('syncBadge').textContent = '☁ Synced';
+  }catch(e){
+    document.getElementById('syncBadge').textContent = '⚡ Local only';
+  }
+}
+
+/* AUTH */
+function switchAuthTab(t){
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabSignup').classList.toggle('active',t==='signup');
+  document.getElementById('gateLoginForm').classList.toggle('hidden',t!=='login');
+  document.getElementById('gateSignupForm').classList.toggle('hidden',t!=='signup');
+}
+function gateLogin(){
+  const u=document.getElementById('gateLoginUser').value.trim();
+  const p=document.getElementById('gateLoginPass').value.trim();
+  if(!u||!p)return alert("Fill all fields");
+  if(u==='admin'&&p==='admin123'){
+    currentUser={name:'admin',email:'admin@sumonmathod.com',isAdmin:true,bio:'Administrator',photo:'',icon:'👑'};
+    saveUser();onAuthSuccess();return;
+  }
+  const f=users.find(x=>x.username===u&&x.password===p);
+  if(!f)return alert("Invalid credentials");
+  currentUser={name:f.username,email:f.email,isAdmin:false,bio:f.bio||'',photo:f.photo||'',icon:f.icon||''};
+  saveUser();onAuthSuccess();
+}
+function gateSignup(){
+  const u=document.getElementById('gateSignupUser').value.trim();
+  const e=document.getElementById('gateSignupEmail').value.trim();
+  const p=document.getElementById('gateSignupPass').value.trim();
+  const c=document.getElementById('gateSignupConfirm').value.trim();
+  if(!u||!e||!p||!c)return alert("Fill all fields");
+  if(p.length<4)return alert("Password too short");
+  if(p!==c)return alert("Passwords do not match");
+  if(u==='admin')return alert("Reserved username");
+  if(users.some(x=>x.username===u))return alert("Username exists");
+  if(users.some(x=>x.email===e))return alert("Email exists");
+  users.push({username:u,email:e,password:p,bio:'',photo:'',icon:''});
+  saveUsers();
+  currentUser={name:u,email:e,isAdmin:false,bio:'',photo:'',icon:''};
+  saveUser();onAuthSuccess();
+}
+function onAuthSuccess(){
+  document.getElementById('authGate').classList.add('hidden');
+  document.getElementById('mainSite').classList.remove('hidden');
+  updateAuthUI();applySettings();renderAll();navigate('home');
+}
+function logout(){
+  currentUser=null;localStorage.removeItem(K_USER);
+  document.getElementById('mainSite').classList.add('hidden');
+  document.getElementById('authGate').classList.remove('hidden');
+  switchAuthTab('login');
+  document.getElementById('gateLoginUser').value='';
+  document.getElementById('gateLoginPass').value='';
+}
+function updateAuthUI(){
+  document.getElementById('myVideosNav').classList.toggle('hidden',!currentUser);
+  document.getElementById('adminBtn').classList.toggle('hidden',!isAdmin());
+}
+
+/* SETTINGS */
+function applySettings(){
+  document.getElementById('siteLogo').textContent=settings.siteName;
+  document.getElementById('heroTitle').textContent=settings.heroTitle;
+  document.getElementById('heroSubtitle').textContent=settings.heroSubtitle;
+  document.getElementById('footerName').textContent=settings.siteName;
+}
+function saveSiteSettings(){
+  settings.siteName=document.getElementById('setSiteName').value.trim()||"SUMON MATHOD";
+  settings.heroTitle=document.getElementById('setHeroTitle').value.trim()||"SUMON MATHOD";
+  settings.heroSubtitle=document.getElementById('setHeroSubtitle').value.trim()||"";
+  saveSet();applySettings();alert("Settings saved!");
+}
+
+/* NAV */
+function navigate(page){
+  currentPage=page;
+  const pages=['home','courses','course-detail','videos','books','parts','photos','profile','admin','myvideos','library','freecourse'];
+  pages.forEach(p=>{const el=document.getElementById('page-'+p);if(el)el.classList.toggle('hidden',p!==page);});
+  document.getElementById('heroSection').classList.toggle('hidden',page!=='home');
+  document.querySelectorAll('#navLinks a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
+  document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='profile')renderProfile();
+  if(page==='admin'){
+    if(!isAdmin()){alert("Admin only!");return navigate('home');}
+    switchAdminTab('course',document.querySelector('.admin-tab[data-type="course"]'));
+  }
+  if(page==='videos')renderVideosPage();
+  if(page==='myvideos')renderMyVideos();
+  if(page==='library')renderLibrary();
+  if(page==='freecourse')renderFreeCourse();
+}
+
+/* YOUTUBE */
+function ytId(url){
+  const m=(url||'').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:'';
+}
+function ytEmbed(url){
+  const id=ytId(url);
+  return id?`https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`:url;
+}
+function ytThumb(url){
+  const id=ytId(url);
+  return id?`https://img.youtube.com/vi/${id}/hqdefault.jpg`:'';
+}
+
+/* CARDS */
+function cardHTML(m){
+  const admin=isAdmin(), owned=hasAccess(m.id);
+  const priceTxt=m.price>0?`$${m.price}`:(m.type==='course'?'FREE':'Free');
+  let media='';
+  if((m.type==='photo'||m.type==='course')&&m.img)media=`<img src="${m.img}" alt="">`;
+  else if(m.type==='video'&&m.link){
+    if(m.link.startsWith('data:'))media=`<video src="${m.link}" muted></video>`;
+    else if(m.link.startsWith('idb:'))media=`<div style="aspect-ratio:16/9;background:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--green);margin-bottom:8px;">🎥 Local Video</div>`;
+    else if(ytId(m.link))media=`<img src="${ytThumb(m.link)}" alt="">`;
+  }
+  const topicTag=m.topic?`<span class="topic-tag">${m.topic}</span>`:'';
+  const freeBadge=(m.type==='course'&&m.price===0)?`<span class="badge free">free</span>`:'';
+  const adminBadge=admin?`<span class="badge admin">admin</span>`:'';
+  let label='Buy Now', action=`buy(${m.id})`;
+  if(admin){label='Open (Admin)';action=`openAsAdmin(${m.id})`;}
+  else if(m.price===0){label=(m.type==='course')?'Start Free':'Open';}
+  else if(owned){label='Open';}
+  return `
+  <div class="card">
+    <div class="three-dot" onclick="toggleDropdown(event,${m.id})">⋮</div>
+    <div class="dropdown" id="dd-${m.id}">
+      <div onclick="viewDetails(${m.id})">📄 Details</div>
+      ${admin?`<div onclick="editItem(${m.id})">✏️ Edit</div>
+      <div class="del" onclick="deleteItem(${m.id})">🗑 Delete</div>`:''}
+    </div>
+    ${media}
+    <span class="badge ${m.type}">${m.type}</span>${freeBadge}${adminBadge}${topicTag}
+    <h3>${m.name}</h3>
+    <p>${m.desc}</p>
+    <div class="price">${priceTxt}</div>
+    <button class="btn" onclick="${action}">${label}</button>
+  </div>`;
+}
+function renderGrid(id,list){
+  const g=document.getElementById(id);if(!g)return;
+  g.innerHTML=list.length?list.map(cardHTML).join(''):"<p class='empty'>No items found.</p>";
+}
+function renderAll(){
+  const f=(document.getElementById('searchInput').value||'').toLowerCase();
+  const filtered=items.filter(i=>i.name.toLowerCase().includes(f)||i.desc.toLowerCase().includes(f));
+  renderGrid('homeGrid',filtered);
+  renderGrid('coursesGrid',filtered.filter(i=>i.type==='course'));
+  renderGrid('booksGrid',filtered.filter(i=>i.type==='book'));
+  renderGrid('partsGrid',filtered.filter(i=>i.type==='part'));
+  renderGrid('photosGrid',filtered.filter(i=>i.type==='photo'));
+  if(currentPage==='videos')renderVideosPage();
+  if(currentPage==='freecourse')renderFreeCourse();
+  if(currentPage==='library')renderLibrary();
+}
+
+/* LIBRARY / FREE */
+function renderLibrary(){
+  let courses;
+  if(isAdmin())courses=items.filter(x=>x.type==='course');
+  else courses=purchased.map(id=>items.find(x=>x.id===id)).filter(x=>x&&x.type==='course');
+  renderGrid('libraryGrid',courses);
+}
+function renderFreeCourse(){
+  renderGrid('freeCoursesGrid',items.filter(i=>i.type==='course'&&i.price===0));
+}
+
+/* COURSE DETAIL */
+function openCourse(id){
+  const c=items.find(x=>x.id===id);if(!c)return;
+  activeCourse=c;
+  activeTopicId=(c.topics&&c.topics[0])?c.topics[0].id:null;
+  activeSubTab='slide';
+  document.getElementById('courseDetailTitle').textContent=c.name;
+  document.getElementById('courseDetailDesc').textContent=c.desc||'';
+  renderTopicsList();renderTopicPanel();updateCourseProgress();
+  navigate('course-detail');
+}
+function renderTopicsList(){
+  const c=activeCourse;if(!c)return;
+  const list=c.topics||[];
+  document.getElementById('topicList').innerHTML=list.length?list.map(t=>`
+    <div class="topic-item ${t.id===activeTopicId?'active':''}" onclick="selectTopic('${t.id}')">
+      ${t.title||'Untitled Topic'}
+    </div>`).join(''):"<p class='empty'>No topics yet.</p>";
+}
+function selectTopic(id){
+  activeTopicId=id;activeSubTab='slide';
+  renderTopicsList();renderTopicPanel();updateCourseProgress();
+}
+function renderTopicPanel(){
+  const c=activeCourse;if(!c)return;
+  const t=(c.topics||[]).find(x=>x.id===activeTopicId);
+  const panel=document.getElementById('topicPanel');
+  if(!t){panel.innerHTML="<p class='empty'>Select a topic.</p>";return;}
+  panel.innerHTML=`
+    <h3 style="color:var(--green);margin-bottom:10px;">${t.title||'Topic'}</h3>
+    <div class="sub-tabs">
+      <div class="sub-tab ${activeSubTab==='slide'?'active':''}" onclick="setSubTab('slide')">📊 Slide</div>
+      <div class="sub-tab ${activeSubTab==='practice'?'active':''}" onclick="setSubTab('practice')">📝 Practice</div>
+      <div class="sub-tab ${activeSubTab==='video'?'active':''}" onclick="setSubTab('video')">🎥 Video</div>
+    </div>
+    <div id="subTabContent"></div>`;
+  renderSubTabContent(t);
+}
+function setSubTab(tab){activeSubTab=tab;renderTopicPanel();}
+function renderSubTabContent(t){
+  const box=document.getElementById('subTabContent');
+  if(activeSubTab==='slide'){
+    box.innerHTML=`<div class="slide-box"><h3>${t.title||'Slide'}</h3>
+      <p>${(t.slide||'No slide content yet.').replace(/\n/g,'<br>')}</p></div>`;
+  } else if(activeSubTab==='practice'){
+    box.innerHTML=`<div class="practice-box">${(t.practice||'No practice sheet yet.')}</div>`;
+  } else {
+    if(!t.video)box.innerHTML="<p class='empty'>No video added for this topic.</p>";
+    else if(t.video.startsWith('data:'))
+      box.innerHTML=`<div class="video-box"><video src="${t.video}" controls></video></div>`;
+    else if(t.video.startsWith('idb:')){
+      (async()=>{
+        const blob=await idbGet(t.video.slice(4));
+        if(blob){
+          const url=URL.createObjectURL(blob);
+          box.innerHTML=`<div class="video-box"><video src="${url}" controls></video></div>`;
+        } else box.innerHTML="<p class='empty'>Local video not found.</p>";
+      })();
+    } else
+      box.innerHTML=`<div class="video-box"><iframe src="${ytEmbed(t.video)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>`;
+  }
+}
+function updateCourseProgress(){
+  const c=activeCourse;if(!c)return;
+  const total=(c.topics||[]).length;
+  if(!total){document.getElementById('courseProgress').style.width='0%';return;}
+  const idx=(c.topics||[]).findIndex(x=>x.id===activeTopicId);
+  document.getElementById('courseProgress').style.width=(((idx+1)/total)*100)+'%';
+}
+
+/* INLINE PLAYER */
+async function playInline(title,link){
+  document.getElementById('videoPlayerArea').classList.remove('hidden');
+  document.getElementById('playingVideoTitle').textContent=title;
+  const holder=document.getElementById('videoPlayerHolder');
+  const nc=document.getElementById('nativeControls');
+  holder.innerHTML='';
+  if((link||'').startsWith('data:')){
+    holder.innerHTML=`<video id="mainVideo" src="${link}" controls></video>`;
+    nc.style.display='flex';
+    const v=document.getElementById('mainVideo');
+    v.addEventListener('timeupdate',updateSeek);
+    v.addEventListener('loadedmetadata',updateSeek);
+  } else if(link && link.startsWith('idb:')){
+    const blob = await idbGet(link.slice(4));
+    if(!blob){alert("Video not found locally.");return;}
+    const url = URL.createObjectURL(blob);
+    holder.innerHTML=`<video id="mainVideo" src="${url}" controls></video>`;
+    nc.style.display='flex';
+    const v=document.getElementById('mainVideo');
+    v.addEventListener('timeupdate',updateSeek);
+    v.addEventListener('loadedmetadata',updateSeek);
+  } else {
+    holder.innerHTML=`<iframe src="${ytEmbed(link)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
+    nc.style.display='none';
+  }
+}
+function togglePlay(){const v=document.getElementById('mainVideo');if(v){v.paused?v.play():v.pause();}}
+function seekVideo(d){const v=document.getElementById('mainVideo');if(v)v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+d));}
+function seekTo(val){const v=document.getElementById('mainVideo');if(v&&v.duration)v.currentTime=(val/100)*v.duration;}
+function updateSeek(){
+  const v=document.getElementById('mainVideo');if(!v||!v.duration)return;
+  document.getElementById('seekBar').value=(v.currentTime/v.duration)*100;
+  document.getElementById('timeDisplay').textContent=fmt(v.currentTime)+' / '+fmt(v.duration);
+}
+function fmt(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec;}
+function toggleFullscreen(){
+  const v=document.getElementById('mainVideo');
+  if(v){v.requestFullscreen&&v.requestFullscreen();}
+  else{const f=document.querySelector('#videoPlayerHolder iframe');f&&f.requestFullscreen&&f.requestFullscreen();}
+}
+
+/* VIDEOS */
+function renderVideosPage(){
+  const f=(document.getElementById('searchInput').value||'').toLowerCase();
+  const pubItems=items.filter(i=>i.type==='video'&&(i.visibility||'public')==='public'&&(i.name.toLowerCase().includes(f)||i.desc.toLowerCase().includes(f)));
+  const pubUser=myVideos.filter(v=>v.visibility==='public'&&(v.name.toLowerCase().includes(f)||v.desc.toLowerCase().includes(f)));
+  const all=[...pubItems,...pubUser.map(v=>({...v,type:'video'}))];
+  const topics=['All',...new Set(all.map(v=>v.topic).filter(Boolean))];
+  if(!topics.includes(currentTopic))currentTopic='All';
+  document.getElementById('topicFilterBar').innerHTML=topics.map(t=>
+    `<span class="topic-tag" style="cursor:pointer;${t===currentTopic?'background:var(--green);color:#04140a;font-weight:800;':''}" onclick="setTopic('${t}')">${t}</span>`
+  ).join('');
+  const filtered=currentTopic==='All'?all:all.filter(v=>v.topic===currentTopic);
+  renderGrid('videosGrid',filtered);
+}
+function setTopic(t){currentTopic=t;renderVideosPage();}
+
+/* MY VIDEOS */
+function renderMyVideos(){
+  if(!currentUser)return;
+  const mine=myVideos.filter(v=>v.owner===currentUser.name);
+  const c=document.getElementById('myVideosList');
+  if(!mine.length){c.innerHTML="<p class='empty'>No videos yet. Click '+ Upload Video'.</p>";return;}
+  c.innerHTML=mine.map(v=>`
+    <div class="item-row">
+      <div><b>${v.name}</b> <span class="badge ${v.visibility}">${v.visibility}</span>
+        ${v.topic?`<span class="topic-tag">${v.topic}</span>`:''}<br><small>${v.desc}</small></div>
+      <div>
+        <button class="btn btn-sm" onclick="playMyVideo(${v.id})">▶ Play</button>
+        <button class="btn btn-sm" onclick="editMyVideo(${v.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMyVideo(${v.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+function openUploadMyVideo(){
+  if(!currentUser)return alert("Login required");
+  ['myVideoId','myVideoName','myVideoDesc','myVideoTopic','myVideoFile','myVideoLink'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('myVideoVisibility').value='public';
+  openModal('myVideoModal');
+}
+function editMyVideo(id){
+  const v=myVideos.find(x=>x.id===id);if(!v)return;
+  document.getElementById('myVideoId').value=v.id;
+  document.getElementById('myVideoName').value=v.name;
+  document.getElementById('myVideoDesc').value=v.desc;
+  document.getElementById('myVideoTopic').value=v.topic||'';
+  document.getElementById('myVideoLink').value=(v.link&&!v.link.startsWith('data:')&&!v.link.startsWith('idb:'))?v.link:'';
+  document.getElementById('myVideoVisibility').value=v.visibility;
+  openModal('myVideoModal');
+}
+async function saveMyVideo(){
+  if(!currentUser)return alert("Login required");
+  const id=document.getElementById('myVideoId').value;
+  const name=document.getElementById('myVideoName').value.trim();
+  const desc=document.getElementById('myVideoDesc').value.trim();
+  const topic=document.getElementById('myVideoTopic').value.trim();
+  const visibility=document.getElementById('myVideoVisibility').value;
+  const link=document.getElementById('myVideoLink').value.trim();
+  const file=document.getElementById('myVideoFile');
+  if(!name)return alert("Title required");
+
+  const finish=async d=>{
+    let finalLink=d||link;
+    if(!finalLink)return alert("Provide file or URL");
+    if(file.files&&file.files[0]){
+      const fileObj=file.files[0];
+      const key="vid_"+Date.now()+"_"+fileObj.name;
+      await idbPut(key, fileObj);
+      finalLink="idb:"+key;
+    }
+    if(id){const v=myVideos.find(x=>x.id==id);if(v){v.name=name;v.desc=desc;v.topic=topic;v.visibility=visibility;v.link=finalLink;}}
+    else{const nid=myVideos.length?Math.max(...myVideos.map(i=>i.id))+1:1;
+      myVideos.push({id:nid,owner:currentUser.name,name,desc,topic,visibility,link:finalLink,date:new Date().toLocaleString()});}
+    saveMyV();closeModal('myVideoModal');renderMyVideos();renderVideosPage();alert("Video saved!");
+  };
+  await finish(null);
+}
+function deleteMyVideo(id){
+  if(!confirm("Delete?"))return;
+  const v=myVideos.find(x=>x.id===id);
+  if(v&&v.link&&v.link.startsWith('idb:')){idbDel(v.link.slice(4));}
+  myVideos=myVideos.filter(x=>x.id!==id);saveMyV();renderMyVideos();renderVideosPage();
+}
+function playMyVideo(id){
+  const v=myVideos.find(x=>x.id===id);if(!v)return;
+  navigate('videos');playInline(v.name,v.link);
+}
+
+/* DROPDOWN */
+function toggleDropdown(e,id){
+  e.stopPropagation();
+  document.querySelectorAll('.dropdown').forEach(d=>{if(d.id!=='dd-'+id)d.classList.remove('active');});
+  document.getElementById('dd-'+id).classList.toggle('active');
+}
+document.addEventListener('click',()=>document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('active')));
+
+/* DETAILS */
+function viewDetails(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  document.getElementById('detailsTitle').textContent=m.name;
+  let body=`<span class="badge ${m.type}">${m.type}</span>
+    ${m.topic?`<span class="topic-tag">${m.topic}</span>`:''}
+    <p style="color:#94a3b8;margin:10px 0;">${m.desc}</p>
+    <p style="color:var(--green);font-weight:900;font-size:18px;">${m.price>0?'$'+m.price:'Free'}</p>`;
+  if(m.type==='video'&&m.link){
+    if(m.link.startsWith('data:'))
+      body+=`<video src="${m.link}" controls style="width:100%;border-radius:10px;"></video>`;
+    else if(m.link.startsWith('idb:')){
+      (async()=>{
+        const blob=await idbGet(m.link.slice(4));
+        if(blob){
+          const url=URL.createObjectURL(blob);
+          document.getElementById('detailsBody').innerHTML =
+            body + `<video src="${url}" controls style="width:100%;border-radius:10px;"></video>`;
+        }
+      })();
+      document.getElementById('detailsBody').innerHTML=body;
+      openModal('detailsModal');return;
+    } else
+      body+=`<iframe src="${ytEmbed(m.link)}" style="width:100%;aspect-ratio:16/9;border:none;border-radius:10px;" allowfullscreen></iframe>`;
+  }
+  if((m.type==='photo'||m.type==='course')&&m.img)
+    body+=`<img src="${m.img}" style="width:100%;border-radius:10px;margin-top:10px;">`;
+  document.getElementById('detailsBody').innerHTML=body;
+  openModal('detailsModal');
+}
+
+/* OPEN / BUY */
+function openAsAdmin(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  if(m.type==='course'){openCourse(id);return;}
+  if(m.type==='video'){navigate('videos');playInline(m.name,m.link);return;}
+  viewDetails(id);
+}
+function buy(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  if(isAdmin()){openAsAdmin(id);return;}
+  if(m.type==='course'){
+    if(m.price===0||purchased.includes(id)){openCourse(id);return;}
+    document.getElementById('bkashItemId').value=id;
+    document.getElementById('bkashTx').value='';
+    openModal('bkashModal');return;
+  }
+  if(m.type==='video'&&m.price===0){navigate('videos');playInline(m.name,m.link);return;}
+  if(m.price===0){viewDetails(id);return;}
+  if(purchased.includes(id)){viewDetails(id);return;}
+  purchased.push(id);savePur();alert("Purchased: "+m.name);
+  if(currentPage==='profile')renderProfile();
+}
+
+/* BKASH */
+function submitBkash(){
+  const itemId=parseInt(document.getElementById('bkashItemId').value);
+  const tx=document.getElementById('bkashTx').value.trim();
+  if(!tx)return alert("Enter Transaction ID");
+  const m=items.find(x=>x.id===itemId);if(!m)return;
+  transactions.push({id:Date.now(),user:currentUser.name,itemId,itemName:m.name,price:m.price,tx,status:'pending',date:new Date().toLocaleString()});
+  saveTx();closeModal('bkashModal');alert("Submitted! Admin will verify soon.");
+}
+
+/* PROFILE */
+function buildIconPicker(){
+  document.getElementById('iconPicker').innerHTML=ICONS.map(ic=>
+    `<div class="ic ${ic===selectedIcon?'selected':''}" onclick="pickIcon('${ic}')">${ic}</div>`).join('');
+}
+function pickIcon(ic){selectedIcon=ic;buildIconPicker();}
+function openProfileEdit(){
+  if(!currentUser)return;
+  document.getElementById('editProfileName').value=currentUser.name;
+  document.getElementById('editProfileBio').value=currentUser.bio||'';
+  document.getElementById('editProfilePhoto').value='';
+  selectedIcon=currentUser.icon||'';
+  buildIconPicker();openModal('profileEditModal');
+}
+function saveProfile(){
+  const nm=document.getElementById('editProfileName').value.trim();
+  const bio=document.getElementById('editProfileBio').value.trim();
+  const photo=document.getElementById('editProfilePhoto');
+  if(!nm)return alert("Name required");
+  const finish=d=>{
+    currentUser.name=nm;currentUser.bio=bio;
+    if(d)currentUser.photo=d;
+    if(selectedIcon)currentUser.icon=selectedIcon;
+    saveUser();
+    const u=users.find(x=>x.username===currentUser.name);
+    if(u){u.bio=bio;if(d)u.photo=d;if(selectedIcon)u.icon=selectedIcon;saveUsers();}
+    closeModal('profileEditModal');renderProfile();alert("Profile updated!");
+  };
+  if(photo.files&&photo.files[0]){const r=new FileReader();r.onload=e=>finish(e.target.result);r.readAsDataURL(photo.files[0]);}
+  else finish(null);
+}
+function renderProfile(){
+  if(!currentUser)return;
+  document.getElementById('profileName').textContent=currentUser.name;
+  document.getElementById('profileEmail').textContent=currentUser.email||'-';
+  document.getElementById('profileBio').textContent=currentUser.bio||'';
+  const av=document.getElementById('avatarBox');
+  if(currentUser.photo)av.innerHTML=`<img src="${currentUser.photo}"><div class="cam">📷</div>`;
+  else if(currentUser.icon)av.innerHTML=`<div style="font-size:38px;">${currentUser.icon}</div><div class="cam">📷</div>`;
+  else av.innerHTML=`${currentUser.name[0].toUpperCase()}<div class="cam">📷</div>`;
+  document.getElementById('statRole').textContent=currentUser.isAdmin?'Admin':'User';
+  const list=isAdmin()?items.filter(x=>x.type==='course')
+    :purchased.map(id=>items.find(x=>x.id===id)).filter(Boolean);
+  document.getElementById('statPurchases').textContent=list.length;
+  document.getElementById('statVideos').textContent=myVideos.filter(v=>v.owner===currentUser.name).length;
+  renderGrid('purchasedGrid',list);
+}
+
+/* MODALS */
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+/* ADMIN */
+function switchAdminTab(t,el){
+  adminType=t;
+  document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const isSite=t==='site', isTx=t==='tx';
+  document.getElementById('addNewBtn').classList.toggle('hidden',isSite||isTx);
+  document.getElementById('adminList').classList.toggle('hidden',isSite||isTx);
+  document.getElementById('siteSettings').classList.toggle('hidden',!isSite);
+  document.getElementById('txList').classList.toggle('hidden',!isTx);
+  if(isSite){
+    document.getElementById('setSiteName').value=settings.siteName;
+    document.getElementById('setHeroTitle').value=settings.heroTitle;
+    document.getElementById('setHeroSubtitle').value=settings.heroSubtitle;
+  } else if(isTx) renderTxList();
+  else renderAdminList();
+}
+function renderAdminList(){
+  const list=items.filter(i=>i.type===adminType);
+  const c=document.getElementById('adminList');
+  c.innerHTML=list.length?list.map(m=>`
+    <div class="item-row">
+      <div><b>${m.name}</b> <small>-- $${m.price}</small>
+        ${m.type==='course'?` <small>[${(m.topics||[]).length} topics]</small>`:''}
+        ${m.topic?` <small>[${m.topic}]</small>`:''}<br><small>${m.desc}</small></div>
+      <div>
+        ${m.type==='course'?`<button class="btn btn-sm btn-gold" onclick="openTopics(${m.id})">📚 Topics</button>`:''}
+        <button class="btn btn-sm" onclick="editItem(${m.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem(${m.id})">Delete</button>
+      </div>
+    </div>`).join(''):"<p class='empty'>No items.</p>";
+}
+function renderTxList(){
+  const c=document.getElementById('txList');
+  if(!transactions.length){c.innerHTML="<p class='empty'>No transactions yet.</p>";return;}
+  c.innerHTML=transactions.map(t=>`
+    <div class="item-row">
+      <div><b>${t.user}</b> -- ${t.itemName} ($${t.price})<br>
+        <small>TX: ${t.tx} | ${t.date} | <b style="color:${t.status==='approved'?'#22c55e':'#fbbf24'}">${t.status}</b></small></div>
+      <div>
+        ${t.status==='pending'?`<button class="btn btn-sm" onclick="approveTx(${t.id})">Approve</button>`:''}
+        <button class="btn btn-sm btn-danger" onclick="deleteTx(${t.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+function approveTx(id){
+  const t=transactions.find(x=>x.id===id);if(!t)return;
+  t.status='approved';saveTx();
+  if(!purchased.includes(t.itemId)){purchased.push(t.itemId);savePur();}
+  alert("Approved! Course unlocked for "+t.user);
+  renderTxList();
+}
+function deleteTx(id){
+  if(!confirm("Delete transaction?"))return;
+  transactions=transactions.filter(x=>x.id!==id);saveTx();renderTxList();
+}
+function openItemModal(){
+  document.getElementById('itemModalTitle').textContent='Add '+adminType;
+  ['itemId','itemName','itemDesc','itemPrice','itemTopic','itemLink','itemFile'].forEach(id=>document.getElementById(id).value='');
+  openModal('itemModal');
+}
+function editItem(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  document.getElementById('itemModalTitle').textContent='Edit '+m.type;
+  document.getElementById('itemId').value=m.id;
+  document.getElementById('itemName').value=m.name;
+  document.getElementById('itemDesc').value=m.desc;
+  document.getElementById('itemPrice').value=m.price;
+  document.getElementById('itemTopic').value=m.topic||'';
+  document.getElementById('itemLink').value=(m.link&&!m.link.startsWith('data:')&&!m.link.startsWith('idb:'))?m.link:'';
+  openModal('itemModal');
+}
+async function saveItem(){
+  const id=document.getElementById('itemId').value;
+  const name=document.getElementById('itemName').value.trim();
+  const desc=document.getElementById('itemDesc').value.trim();
+  const price=parseFloat(document.getElementById('itemPrice').value)||0;
+  const topic=document.getElementById('itemTopic').value.trim();
+  const link=document.getElementById('itemLink').value.trim();
+  const file=document.getElementById('itemFile');
+  if(!name)return alert("Name required");
+
+  let img=undefined, vidLink=link;
+  if(file.files&&file.files[0]){
+    const f=file.files[0];
+    if(f.type.startsWith('video')){
+      const key="vid_"+Date.now()+"_"+f.name;
+      await idbPut(key,f);
+      vidLink="idb:"+key;
+    } else {
+      img = await new Promise((res)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(f);});
+    }
+  }
+  if(id){
+    const m=items.find(x=>x.id==id);
+    if(m){m.name=name;m.desc=desc;m.price=price;m.topic=topic;
+      if(vidLink)m.link=vidLink;if(img!==undefined)m.img=img;}
+  } else {
+    const nid=items.length?Math.max(...items.map(i=>i.id))+1:1;
+    items.push({id:nid,type:adminType,name,desc,price,topic,
+      link:vidLink||'',img:img||'',visibility:'public',
+      topics:adminType==='course'?[]:undefined});
+  }
+  saveItems();renderAll();renderAdminList();closeModal('itemModal');
+}
+function deleteItem(id){
+  if(!confirm("Delete this item?"))return;
+  const m=items.find(x=>x.id===id);
+  if(m&&m.link&&m.link.startsWith('idb:')){idbDel(m.link.slice(4));}
+  items=items.filter(i=>i.id!==id);saveItems();renderAll();renderAdminList();
+}
+
+/* TOPICS EDITOR */
+function openTopics(courseId){
+  const c=items.find(x=>x.id===courseId);if(!c)return;
+  document.getElementById('topicCourseId').value=courseId;
+  document.getElementById('topicsModalTitle').textContent='Topics -- '+c.name;
+  c.topics=c.topics||[];
+  renderTopicsEditor(c);
+  openModal('topicsModal');
+}
+function renderTopicsEditor(c){
+  document.getElementById('topicsEditor').innerHTML=(c.topics||[]).map((t,i)=>`
+    <div class="item-row" style="flex-direction:column;align-items:stretch;">
+      <label>Topic ${i+1} Title</label>
+      <input value="${t.title||''}" onchange="updateTopic(${i},'title',this.value)" style="padding:8px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:8px;">
+      <label>Slide content</label>
+      <textarea onchange="updateTopic(${i},'slide',this.value)" style="min-height:50px;padding:8px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:8px;">${t.slide||''}</textarea>
+      <label>Practice sheet</label>
+      <textarea onchange="updateTopic(${i},'practice',this.value)" style="min-height:50px;padding:8px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:8px;">${t.practice||''}</textarea>
+      <label>Video URL</label>
+      <input value="${t.video||''}" onchange="updateTopic(${i},'video',this.value)" placeholder="https://youtube.com/watch?v=..." style="padding:8px;border-radius:8px;border:1px solid #22352a;background:#0d1410;color:#fff;margin-bottom:8px;">
+      <button class="btn btn-sm btn-danger" onclick="removeTopic(${i})">🗑 Remove Topic</button>
+    </div>`).join('');
+}
+function updateTopic(i,field,val){
+  const cid=parseInt(document.getElementById('topicCourseId').value);
+  const c=items.find(x=>x.id===cid);if(!c)return;
+  c.topics[i][field]=val;
+}
+function addTopic(){
+  const cid=parseInt(document.getElementById('topicCourseId').value);
+  const c=items.find(x=>x.id===cid);if(!c)return;
+  c.topics=c.topics||[];
+  c.topics.push({id:'t'+Date.now(),title:'New Topic',slide:'',practice:'',video:''});
+  renderTopicsEditor(c);
+}
+function removeTopic(i){
+  const cid=parseInt(document.getElementById('topicCourseId').value);
+  const c=items.find(x=>x.id===cid);if(!c)return;
+  c.topics.splice(i,1);renderTopicsEditor(c);
+}
+function saveTopics(){
+  const cid=parseInt(document.getElementById('topicCourseId').value);
+  const c=items.find(x=>x.id===cid);if(!c)return;
+  saveItems();closeModal('topicsModal');renderAll();renderAdminList();
+  alert("Topics saved!");
+}
+
+/* BOOT */
+document.getElementById('searchInput').addEventListener('input',renderAll);
+applySettings();
+
+(async ()=>{
+  await openIDB();
+  if(sb){
+    try{
+      const {data}=await sb.from('items').select('*').order('id');
+      if(data && data.length){
+        items = data.map(r=>({
+          id:r.id,type:r.type,name:r.name,desc:r.description,
+          price:r.price,topic:r.topic,link:r.link,img:r.img,
+          visibility:r.visibility,topics:r.topics||[]
+        }));
+      }
+      document.getElementById('syncBadge').textContent='☁ Cloud synced';
+    }catch(e){
+      document.getElementById('syncBadge').textContent='⚡ Local mode';
+    }
+  } else {
+    document.getElementById('syncBadge').textContent='⚡ Local mode';
+  }
+
+  if(currentUser){
+    document.getElementById('authGate').classList.add('hidden');
+    document.getElementById('mainSite').classList.remove('hidden');
+    updateAuthUI();renderAll();navigate('home');
+  } else {
+    document.getElementById('authGate').classList.remove('hidden');
+    document.getElementById('mainSite').classList.add('hidden');
+  }
+})();
+</script>
+</body>
+</html>
